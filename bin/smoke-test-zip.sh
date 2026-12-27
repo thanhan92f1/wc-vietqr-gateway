@@ -32,7 +32,9 @@ WP=(wp --path="$WP_PATH")
 "${WP[@]}" core install --url="$URL" --title="Smoke test" --admin_user=admin \
     --admin_password="$(openssl rand -hex 16)" --admin_email=admin@example.com --skip-email
 "${WP[@]}" plugin install woocommerce --activate
-"${WP[@]}" plugin install "$ZIP" --activate
+ls -la "$ZIP"
+unzip -l "$ZIP" | head -n 12
+"${WP[@]}" plugin install "$ZIP" --activate --debug 2>&1 | grep -vE "^Debug: (Loading|Required|Begin|End|Fetching|Running)" | tail -n 25
 "${WP[@]}" plugin list --fields=name,status,version
 "${WP[@]}" plugin is-active wc-vietqr-gateway || { echo "the plugin is not active" >&2; exit 1; }
 
