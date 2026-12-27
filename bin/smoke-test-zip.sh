@@ -33,6 +33,8 @@ WP=(wp --path="$WP_PATH")
     --admin_password="$(openssl rand -hex 16)" --admin_email=admin@example.com --skip-email
 "${WP[@]}" plugin install woocommerce --activate
 "${WP[@]}" plugin install "$ZIP" --activate
+"${WP[@]}" plugin list --fields=name,status,version
+"${WP[@]}" plugin is-active wc-vietqr-gateway || { echo "the plugin is not active" >&2; exit 1; }
 
 "${WP[@]}" option update woocommerce_currency VND
 "${WP[@]}" option update woocommerce_price_num_decimals 0
