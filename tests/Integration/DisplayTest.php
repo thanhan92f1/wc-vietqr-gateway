@@ -93,7 +93,8 @@ final class DisplayTest extends TestCase {
 		$order->set_payment_method( 'bacs' );
 		$order->save();
 
-		$this->assertSame( '', $this->capture( 'woocommerce_view_order', $order->get_id() ) );
+		// WooCommerce prints its own order details on this hook; ours must be absent.
+		$this->assertStringNotContainsString( 'wc-vietqr', $this->capture( 'woocommerce_view_order', $order->get_id() ) );
 	}
 
 	public function test_on_hold_email_embeds_the_qr_code_as_an_inline_png(): void {
@@ -154,7 +155,7 @@ final class DisplayTest extends TestCase {
 	}
 
 	public function test_pending_image_is_not_attached_to_unrelated_mail(): void {
-		$order = $this->placed_order();
+		$order   = $this->placed_order();
 		$payment = OrderPayment::for_order( $order );
 		$this->assertNotNull( $payment );
 

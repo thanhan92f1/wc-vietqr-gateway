@@ -11,7 +11,7 @@
 # The database is wiped by the WordPress test installer: use a throwaway one.
 #
 # Usage: bin/run-integration-tests.sh [<wordpress-version>|latest] [<woocommerce-version>|latest]
-# Environment: DB_NAME, DB_USER, DB_PASS, DB_HOST, WP_DEVELOP_DIR, WC_DIR
+# Environment: DB_NAME, DB_USER, DB_PASS, DB_HOST, WP_DEVELOP_DIR, WP_CORE_DIR, WC_DIR
 
 set -euo pipefail
 
@@ -20,6 +20,7 @@ WP_VERSION="${1:-latest}"
 WC_VERSION="${2:-latest}"
 WP_DEVELOP_DIR="${WP_DEVELOP_DIR:-/tmp/wordpress-develop}"
 WC_DIR="${WC_DIR:-/tmp/woocommerce}"
+WP_CORE_DIR="${WP_CORE_DIR:-/tmp/wordpress}"
 DB_NAME="${DB_NAME:-wordpress_test}"
 DB_USER="${DB_USER:-root}"
 DB_PASS="${DB_PASS:-root}"
@@ -52,6 +53,14 @@ if [[ ! -f "${WP_DEVELOP_DIR}/wp-tests-config-sample.php" ]]; then
 fi
 composer install --working-dir="$WP_DEVELOP_DIR" --no-interaction --no-progress
 
+# The test suite comes from wordpress-develop, but WordPress itself is the built
+# release: wordpress-develop/src lacks the generated script and block assets
+# that WooCommerce loads. Release archives drop a trailing ".0" (7.2.0 -> 7.2).
+if [[ ! -f "${WP_CORE_DIR}/wp-settings.php" ]]; then
+    mkdir -p "$WP_CORE_DIR"
+    fetch "https://wordpress.org/wordpress-${WP_TAG%.0}.tar.gz" | tar -xz --strip-components=1 -C "$WP_CORE_DIR"
+fi
+
 if [[ ! -f "${WC_DIR}/woocommerce.php" ]]; then
     if [[ "$WC_VERSION" == "latest" ]]; then
         WC_ZIP_URL="https://downloads.wordpress.org/plugin/woocommerce.latest-stable.zip"
@@ -73,7 +82,11 @@ sed -e "s|youremptytestdbnamehere|${DB_NAME}|" \
     -e "s|yourusernamehere|${DB_USER}|" \
     -e "s|yourpasswordhere|${DB_PASS}|" \
     -e "s|'localhost'|'${DB_HOST}'|" \
+    -e "s|^\([[:space:]]*\)define( 'ABSPATH'.*|\1define( 'ABSPATH', '${WP_CORE_DIR%/}/' );|" \
     "${WP_DEVELOP_DIR}/wp-tests-config-sample.php" > "${WP_DEVELOP_DIR}/wp-tests-config.php"
+
+grep -q "^[[:space:]]*define( 'ABSPATH', '${WP_CORE_DIR%/}/' );" "${WP_DEVELOP_DIR}/wp-tests-config.php" \
+    || { echo "could not point ABSPATH at ${WP_CORE_DIR}" >&2; exit 1; }
 
 export WP_TESTS_DIR="${WP_DEVELOP_DIR}/tests/phpunit"
 export WC_DIR

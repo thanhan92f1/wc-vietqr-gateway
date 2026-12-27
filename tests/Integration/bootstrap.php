@@ -34,4 +34,8 @@ tests_add_filter(
 
 require $wc_vietqr_tests_dir . '/includes/bootstrap.php';
 
+// Instantiate the mailer now so that its hooks are part of the state the
+// test suite restores after every test.
+WC()->mailer();
+
 require_once __DIR__ . '/TestCase.php';
