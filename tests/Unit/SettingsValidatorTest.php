@@ -30,6 +30,7 @@ final class SettingsValidatorTest extends TestCase {
 	 */
 	public function test_bin_rejects( string $bin ): void {
 		$this->expectException( InvalidSetting::class );
+		$this->expectExceptionCode( InvalidSetting::BIN );
 		SettingsValidator::bin( $bin );
 	}
 

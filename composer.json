@@ -17,12 +17,19 @@
   },
   "require": {
     "php": "^8.2",
-    "ext-mbstring": "*"
+    "ext-mbstring": "*",
+    "chillerlan/php-qrcode": "^6.0"
   },
   "require-dev": {
+    "php-stubs/woocommerce-stubs": "^10.0 || ^11.0",
+    "phpstan/extension-installer": "^1.4",
     "phpstan/phpstan": "^2.1",
     "phpunit/phpunit": "^9.6",
+    "szepeviktor/phpstan-wordpress": "^2.0",
     "wp-coding-standards/wpcs": "^3.1"
+  },
+  "suggest": {
+    "ext-gd": "Needed for the QR code image in e-mails and the \"save image\" link."
   },
   "autoload": {
     "psr-4": {
@@ -36,7 +43,8 @@
   },
   "config": {
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpstan/extension-installer": true
     },
     "sort-packages": true
   },
