@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 
 - EMVCo TLV encoder/decoder and CRC-16/CCITT-FALSE checksum, with UTF-8 aware lengths.
@@ -22,3 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bank details in plain-text e-mails.
 - Checkout block support.
 - Integration tests in the WordPress test suite with WooCommerce.
+- Release zip with the runtime vendor/ directory and SHA256SUMS, built and
+  smoke-tested (a real order in a throwaway WordPress site) by CI.
+
+[Unreleased]: https://github.com/thanhan92f1/wc-vietqr-gateway/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/thanhan92f1/wc-vietqr-gateway/releases/tag/v0.1.0

@@ -96,3 +96,32 @@ jobs:
           extensions: mysqli, gd, mbstring
           tools: composer:v2
       - run: bin/run-integration-tests.sh ${{ matrix.wp }} ${{ matrix.wc }}
+
+  plugin-zip:
+    name: Build zip and smoke-test it in WordPress
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          extensions: mysqli, gd, mbstring
+          tools: composer:v2
+      - run: bin/build-zip.sh
+      - run: bin/smoke-test-zip.sh dist/wc-vietqr-gateway-*.zip /tmp/wordpress
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-zip
+          path: dist/
+          retention-days: 7

@@ -25,7 +25,7 @@ use WcVietQr\VietQr\TransferContent;
  */
 final class Gateway extends WC_Payment_Gateway {
 
-	public const ID = 'vietqr';
+	public const ID = Plugin::GATEWAY_ID;
 
 	/**
 	 * Sets up the gateway from its saved settings.
