@@ -149,5 +149,11 @@ the zip and places a real order with it in a throwaway site.
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE). Bundled: chillerlan/php-qrcode and
-chillerlan/php-settings-container (MIT).
+GPL-2.0-or-later. See [LICENSE](LICENSE).
+
+The release zip bundles chillerlan/php-qrcode (MIT; dual-licensed MIT/Apache-2.0,
+used here under MIT) and chillerlan/php-settings-container (MIT), with their
+licence files in `vendor/`. php-qrcode also contains a QR *reader* ported from
+ZXing that is Apache-2.0 only (see its `NOTICE`); the plugin never uses it at
+run time, and Apache-2.0 code may be combined with GPL code under GPL-3.0,
+which the "or later" clause of this plugin's licence permits.

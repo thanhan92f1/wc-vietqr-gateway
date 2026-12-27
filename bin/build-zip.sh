@@ -34,7 +34,7 @@ rm -f "${BUILD}/composer.lock"
 
 for file in "${SLUG}.php" readme.txt LICENSE uninstall.php vendor/autoload.php assets/js/blocks.js \
     templates/vietqr/payment-details.php templates/vietqr/payment-details-plain.php \
-    vendor/chillerlan/php-qrcode/LICENSE; do
+    vendor/chillerlan/php-qrcode/LICENSE-MIT vendor/chillerlan/php-qrcode/NOTICE; do
     [[ -f "${BUILD}/${file}" ]] || fail "missing ${file} in the build"
 done
 [[ ! -e "${BUILD}/tests" ]] || fail "tests/ must not be shipped"
