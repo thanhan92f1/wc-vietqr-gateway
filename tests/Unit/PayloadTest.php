@@ -71,10 +71,10 @@ final class PayloadTest extends TestCase {
 
 		$account = Tlv::decode( (string) Tlv::find( $objects, '38' ) );
 		$this->assertSame( 'A000000727', Tlv::find( $account, '00' ) );
-		$this->assertSame( '00069704360113' . '0011001234567', Tlv::find( $account, '01' ) );
+		$this->assertSame( '000697043601130011001234567', Tlv::find( $account, '01' ) );
 		$this->assertSame( 'QRIBFTTA', Tlv::find( $account, '02' ) );
 
-		$this->assertSame( '0108INV-1042' . '0806DH1042', Tlv::find( $objects, '62' ) );
+		$this->assertSame( '0108INV-10420806DH1042', Tlv::find( $objects, '62' ) );
 		$this->assertTrue( Crc16::payload_is_valid( $payload ) );
 	}
 

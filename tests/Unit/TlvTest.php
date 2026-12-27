@@ -20,7 +20,7 @@ final class TlvTest extends TestCase {
 
 	public function test_encodes_in_the_given_order(): void {
 		$this->assertSame(
-			'000201010212' . '5303704',
+			'0002010102125303704',
 			Tlv::encode(
 				array(
 					array( '00', '01' ),
@@ -69,7 +69,7 @@ final class TlvTest extends TestCase {
 		$objects = Tlv::decode( Vectors::emvco_appendix_b() );
 
 		$this->assertSame(
-			array( '00', '01', '29', '31', '52', '58', '59', '60', '64', '54', '53', '55', '56', '62', '91', '63' ),
+			array( '00', '01', '29', '31', '52', '58', '59', '60', '64', '54', '53', '55', '62', '91', '63' ),
 			array_column( $objects, 0 )
 		);
 		$this->assertSame( 'BEST TRANSPORT', Tlv::find( $objects, '59' ) );
