@@ -171,16 +171,6 @@ final class PayloadTest extends TestCase {
 	public static function invalid_payloads(): array {
 		$account = Tlv::encode( array( array( '00', Payload::GUID ), array( '01', '00069704220103123' ), array( '02', 'QRIBFTTA' ) ) );
 
-		/**
-		 * Encodes the objects and appends a correct CRC.
-		 *
-		 * @param list<array{0: string, 1: string}> $objects Data objects.
-		 */
-		$with = static function ( array $objects ): string {
-			$body = Tlv::encode( $objects ) . '6304';
-			return $body . Crc16::hex( $body );
-		};
-
 		$valid = Vectors::vietqr()['dynamic, 10000 dong'][0];
 
 		return array(
@@ -188,18 +178,28 @@ final class PayloadTest extends TestCase {
 			'no CRC'                  => array( substr( $valid, 0, -8 ) ),
 			'CRC not last'            => array( substr( $valid, 0, -8 ) . '6304' . substr( $valid, -4 ) . '9902XX' ),
 			'not EMVCo at all'        => array( 'https://example.com/pay' ),
-			'format indicator 02'     => array( $with( array( array( '00', '02' ), array( '38', $account ) ) ) ),
-			'format indicator second' => array( $with( array( array( '01', '12' ), array( '00', '01' ), array( '38', $account ) ) ) ),
-			'initiation 13'           => array( $with( array( array( '00', '01' ), array( '01', '13' ), array( '38', $account ) ) ) ),
-			'no ID 38'                => array( $with( array( array( '00', '01' ), array( '53', '704' ) ) ) ),
-			'other GUID'              => array( $with( array( array( '00', '01' ), array( '38', Tlv::encode( array( array( '00', 'A000000677' ), array( '01', '00069704220103123' ), array( '02', 'QRIBFTTA' ) ) ) ) ) ) ),
-			'no service code'         => array( $with( array( array( '00', '01' ), array( '38', Tlv::encode( array( array( '00', Payload::GUID ), array( '01', '00069704220103123' ) ) ) ) ) ) ),
-			'no account number'       => array( $with( array( array( '00', '01' ), array( '38', Tlv::encode( array( array( '00', Payload::GUID ), array( '01', '0006970422' ), array( '02', 'QRIBFTTA' ) ) ) ) ) ) ),
-			'US dollars'              => array( $with( array( array( '00', '01' ), array( '38', $account ), array( '53', '840' ) ) ) ),
-			'country TH'              => array( $with( array( array( '00', '01' ), array( '38', $account ), array( '58', 'TH' ) ) ) ),
-			'amount with cents'       => array( $with( array( array( '00', '01' ), array( '38', $account ), array( '54', '100.50' ) ) ) ),
-			'amount zero'             => array( $with( array( array( '00', '01' ), array( '38', $account ), array( '54', '000' ) ) ) ),
-			'amount not a number'     => array( $with( array( array( '00', '01' ), array( '38', $account ), array( '54', '1e5' ) ) ) ),
+			'format indicator 02'     => array( self::with_crc( array( array( '00', '02' ), array( '38', $account ) ) ) ),
+			'format indicator second' => array( self::with_crc( array( array( '01', '12' ), array( '00', '01' ), array( '38', $account ) ) ) ),
+			'initiation 13'           => array( self::with_crc( array( array( '00', '01' ), array( '01', '13' ), array( '38', $account ) ) ) ),
+			'no ID 38'                => array( self::with_crc( array( array( '00', '01' ), array( '53', '704' ) ) ) ),
+			'other GUID'              => array( self::with_crc( array( array( '00', '01' ), array( '38', Tlv::encode( array( array( '00', 'A000000677' ), array( '01', '00069704220103123' ), array( '02', 'QRIBFTTA' ) ) ) ) ) ) ),
+			'no service code'         => array( self::with_crc( array( array( '00', '01' ), array( '38', Tlv::encode( array( array( '00', Payload::GUID ), array( '01', '00069704220103123' ) ) ) ) ) ) ),
+			'no account number'       => array( self::with_crc( array( array( '00', '01' ), array( '38', Tlv::encode( array( array( '00', Payload::GUID ), array( '01', '0006970422' ), array( '02', 'QRIBFTTA' ) ) ) ) ) ) ),
+			'US dollars'              => array( self::with_crc( array( array( '00', '01' ), array( '38', $account ), array( '53', '840' ) ) ) ),
+			'country TH'              => array( self::with_crc( array( array( '00', '01' ), array( '38', $account ), array( '58', 'TH' ) ) ) ),
+			'amount with cents'       => array( self::with_crc( array( array( '00', '01' ), array( '38', $account ), array( '54', '100.50' ) ) ) ),
+			'amount zero'             => array( self::with_crc( array( array( '00', '01' ), array( '38', $account ), array( '54', '000' ) ) ) ),
+			'amount not a number'     => array( self::with_crc( array( array( '00', '01' ), array( '38', $account ), array( '54', '1e5' ) ) ) ),
 		);
+	}
+
+	/**
+	 * Encodes data objects and appends a correct CRC.
+	 *
+	 * @param list<array{0: string, 1: string}> $objects Data objects.
+	 */
+	private static function with_crc( array $objects ): string {
+		$body = Tlv::encode( $objects ) . '6304';
+		return $body . Crc16::hex( $body );
 	}
 }
