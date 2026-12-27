@@ -35,6 +35,8 @@ WP=(wp --path="$WP_PATH")
 # WooCommerce schedules a redirect to its setup wizard on activation; WP-CLI
 # stops any later command that triggers it (silently, exit code 0).
 "${WP[@]}" transient delete _wc_activation_redirect
+# New stores start in "coming soon" mode, which hides every page from visitors.
+"${WP[@]}" option update woocommerce_coming_soon no
 "${WP[@]}" plugin install "$ZIP" --activate
 "${WP[@]}" plugin list --fields=name,status,version
 "${WP[@]}" plugin is-active wc-vietqr-gateway || { echo "the plugin is not active" >&2; exit 1; }
