@@ -33,7 +33,7 @@ final class SettingsValidator {
 	public static function bin( string $bin ): string {
 		$bin = trim( $bin );
 		if ( 1 !== preg_match( '/^[0-9]{6}$/D', $bin ) ) {
-			throw new InvalidSetting( 'Choose the bank: its NAPAS BIN must be exactly 6 digits.' );
+			throw new InvalidSetting( 'Choose the bank: its NAPAS BIN must be exactly 6 digits.', InvalidSetting::BIN );
 		}
 
 		return $bin;
@@ -50,10 +50,10 @@ final class SettingsValidator {
 	public static function account_number( string $account ): string {
 		$account = (string) preg_replace( '/[\s.\-]+/u', '', $account );
 		if ( '' === $account ) {
-			throw new InvalidSetting( 'Enter the account number that receives the transfers.' );
+			throw new InvalidSetting( 'Enter the account number that receives the transfers.', InvalidSetting::ACCOUNT_NUMBER_EMPTY );
 		}
 		if ( 1 !== preg_match( '/^[A-Za-z0-9]{1,' . Payload::MAX_ACCOUNT_LENGTH . '}$/D', $account ) ) {
-			throw new InvalidSetting( 'The account number may only contain letters and digits, at most 19 of them.' );
+			throw new InvalidSetting( 'The account number may only contain letters and digits, at most 19 of them.', InvalidSetting::ACCOUNT_NUMBER_FORMAT );
 		}
 
 		return $account;
@@ -72,10 +72,10 @@ final class SettingsValidator {
 	public static function account_name( string $name ): string {
 		$name = trim( (string) preg_replace( '/\s+/u', ' ', $name ) );
 		if ( '' === $name ) {
-			throw new InvalidSetting( 'Enter the account holder name exactly as the bank shows it.' );
+			throw new InvalidSetting( 'Enter the account holder name exactly as the bank shows it.', InvalidSetting::ACCOUNT_NAME_EMPTY );
 		}
 		if ( mb_strlen( $name, 'UTF-8' ) > self::MAX_ACCOUNT_NAME_LENGTH ) {
-			throw new InvalidSetting( 'The account holder name is too long (at most 100 characters).' );
+			throw new InvalidSetting( 'The account holder name is too long (at most 100 characters).', InvalidSetting::ACCOUNT_NAME_LENGTH );
 		}
 
 		return $name;
@@ -99,14 +99,14 @@ final class SettingsValidator {
 		}
 
 		if ( ! str_contains( $template, TransferContent::PLACEHOLDER_ORDER_NUMBER ) && ! str_contains( $template, TransferContent::PLACEHOLDER_ORDER_ID ) ) {
-			throw new InvalidSetting( 'The transfer content must contain {order_number} or {order_id}, otherwise payments cannot be matched to orders.' );
+			throw new InvalidSetting( 'The transfer content must contain {order_number} or {order_id}, otherwise payments cannot be matched to orders.', InvalidSetting::TEMPLATE_PLACEHOLDER );
 		}
 
 		$fixed = TransferContent::transliterate(
 			str_replace( array( TransferContent::PLACEHOLDER_ORDER_NUMBER, TransferContent::PLACEHOLDER_ORDER_ID ), '', $template )
 		);
 		if ( 1 !== preg_match( '/^[A-Za-z0-9 ]*$/D', $fixed ) ) {
-			throw new InvalidSetting( 'Apart from the placeholders, the transfer content may only contain letters, digits and spaces: many banks reject other characters.' );
+			throw new InvalidSetting( 'Apart from the placeholders, the transfer content may only contain letters, digits and spaces: many banks reject other characters.', InvalidSetting::TEMPLATE_CHARACTERS );
 		}
 
 		$longest = TransferContent::sanitize(
@@ -117,7 +117,7 @@ final class SettingsValidator {
 			)
 		);
 		if ( strlen( $longest ) > TransferContent::MAX_LENGTH ) {
-			throw new InvalidSetting( 'The transfer content is too long: with a 10-digit order number it must fit in 25 characters.' );
+			throw new InvalidSetting( 'The transfer content is too long: with a 10-digit order number it must fit in 25 characters.', InvalidSetting::TEMPLATE_LENGTH );
 		}
 
 		return $template;

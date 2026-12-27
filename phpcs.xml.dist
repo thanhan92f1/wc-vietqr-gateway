@@ -2,7 +2,10 @@
 <ruleset name="wc-vietqr-gateway">
 	<description>WordPress Coding Standards for the wc-vietqr-gateway plugin.</description>
 
+	<file>wc-vietqr-gateway.php</file>
+	<file>uninstall.php</file>
 	<file>src</file>
+	<file>templates</file>
 	<file>tests</file>
 
 	<arg name="extensions" value="php"/>
@@ -55,6 +58,9 @@
 		<exclude-pattern>tests/</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.NamingConventions.ValidVariableName">
+		<exclude-pattern>tests/</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode">
 		<exclude-pattern>tests/</exclude-pattern>
 	</rule>
 </ruleset>
