@@ -103,5 +103,10 @@ check "thank-you page shows the QR image" "yes" "$(contains 'data:image/svg+xml;
 check "thank-you page shows the account number" "yes" "$(contains 0011001234567 "$PAGE")"
 check "thank-you page shows the transfer content" "yes" "$(contains "DH${NUMBER}" "$PAGE")"
 
+if [[ "$FAILURES" -ne 0 ]]; then
+    echo "--- thank-you page structure"
+    grep -oE '(wp-block-woocommerce-[a-z-]+|woocommerce-[a-z-]+|wc-vietqr[a-z_-]*)' <<<"$PAGE" | sort | uniq -c || true
+    grep -oiE '[^<>]{0,80}(verify|log in|login)[^<>]{0,80}' <<<"$PAGE" | head -n 5 || true
+fi
 echo "# ${FAILURES} failure(s)"
 [[ "$FAILURES" -eq 0 ]] || { echo "--- PHP server log"; cat /tmp/php-server.log; exit 1; }
