@@ -57,7 +57,7 @@ final class OrderDisplay {
 	 * @param mixed $order Order being edited.
 	 */
 	public static function admin( $order ): void {
-		if ( ! $order instanceof WC_Order || Gateway::ID !== $order->get_payment_method() ) {
+		if ( ! $order instanceof WC_Order || Plugin::GATEWAY_ID !== $order->get_payment_method() ) {
 			return;
 		}
 
@@ -80,7 +80,7 @@ final class OrderDisplay {
 	 * @param string   $context One of the CONTEXT_* constants.
 	 */
 	public static function render( WC_Order $order, string $context ): void {
-		if ( Gateway::ID !== $order->get_payment_method() || ! $order->has_status( array( 'on-hold', 'pending' ) ) ) {
+		if ( Plugin::GATEWAY_ID !== $order->get_payment_method() || ! $order->has_status( array( 'on-hold', 'pending' ) ) ) {
 			return;
 		}
 
@@ -107,7 +107,7 @@ final class OrderDisplay {
 			}
 		}
 
-		$settings     = get_option( 'woocommerce_' . Gateway::ID . '_settings', array() );
+		$settings     = get_option( 'woocommerce_' . Plugin::GATEWAY_ID . '_settings', array() );
 		$instructions = is_array( $settings ) && isset( $settings['instructions'] ) && is_string( $settings['instructions'] ) ? $settings['instructions'] : '';
 
 		wc_get_template(

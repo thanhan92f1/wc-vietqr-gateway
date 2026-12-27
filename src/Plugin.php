@@ -18,6 +18,14 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 final class Plugin {
 
 	/**
+	 * Gateway ID. Defined here rather than only on Gateway because referencing
+	 * Gateway::ID while plugins load would autoload a class that extends
+	 * WC_Payment_Gateway before WooCommerce itself is loaded ("wc-" sorts
+	 * before "woocommerce").
+	 */
+	public const GATEWAY_ID = 'vietqr';
+
+	/**
 	 * Whether boot() already ran.
 	 *
 	 * @var bool
@@ -37,7 +45,7 @@ final class Plugin {
 		add_filter( 'woocommerce_payment_gateways', array( self::class, 'register_gateway' ) );
 		add_action( 'woocommerce_blocks_payment_method_type_registration', array( self::class, 'register_blocks_support' ) );
 
-		add_action( 'woocommerce_thankyou_' . Gateway::ID, array( OrderDisplay::class, 'page' ) );
+		add_action( 'woocommerce_thankyou_' . self::GATEWAY_ID, array( OrderDisplay::class, 'page' ) );
 		add_action( 'woocommerce_view_order', array( OrderDisplay::class, 'page' ), 5 );
 		add_action( 'woocommerce_email_before_order_table', array( OrderDisplay::class, 'email' ), 10, 3 );
 		add_action( 'woocommerce_admin_order_data_after_billing_address', array( OrderDisplay::class, 'admin' ) );
@@ -90,7 +98,7 @@ final class Plugin {
 		}
 
 		$gateways = WC()->payment_gateways()->payment_gateways();
-		$gateway  = $gateways[ Gateway::ID ] ?? null;
+		$gateway  = $gateways[ self::GATEWAY_ID ] ?? null;
 
 		return $gateway instanceof Gateway ? $gateway : null;
 	}
@@ -109,7 +117,7 @@ final class Plugin {
 			$links,
 			sprintf(
 				'<a href="%s">%s</a>',
-				esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Gateway::ID ) ),
+				esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . self::GATEWAY_ID ) ),
 				esc_html__( 'Settings', 'wc-vietqr-gateway' )
 			)
 		);

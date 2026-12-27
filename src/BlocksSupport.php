@@ -25,13 +25,13 @@ final class BlocksSupport extends AbstractPaymentMethodType {
 	 *
 	 * @var string
 	 */
-	protected $name = Gateway::ID;
+	protected $name = Plugin::GATEWAY_ID;
 
 	/**
 	 * Loads the gateway settings.
 	 */
 	public function initialize(): void {
-		$settings       = get_option( 'woocommerce_' . Gateway::ID . '_settings', array() );
+		$settings       = get_option( 'woocommerce_' . Plugin::GATEWAY_ID . '_settings', array() );
 		$this->settings = is_array( $settings ) ? $settings : array();
 	}
 
