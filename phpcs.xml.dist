@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<ruleset name="wc-vietqr-gateway">
+	<description>WordPress Coding Standards for the wc-vietqr-gateway plugin.</description>
+
+	<file>src</file>
+	<file>tests</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg name="cache" value=".phpcs-cache"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.5"/>
+
+	<rule ref="WordPress-Extra"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wc-vietqr-gateway"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="wc_vietqr"/>
+				<element value="WcVietQr"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Classes are autoloaded with PSR-4 file names. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>src/</exclude-pattern>
+		<exclude-pattern>tests/</exclude-pattern>
+	</rule>
+
+	<!--
+	The EMV and VietQR classes are a WordPress-independent library: their
+	exception messages are never echoed as HTML (the gateway escapes them
+	when it shows them to the merchant).
+	-->
+	<rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">
+		<exclude-pattern>src/Emv/</exclude-pattern>
+		<exclude-pattern>src/VietQr/</exclude-pattern>
+	</rule>
+
+	<!-- PHPUnit/WordPress test case conventions. -->
+	<rule ref="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid">
+		<exclude-pattern>tests/</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>tests/</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.ValidVariableName">
+		<exclude-pattern>tests/</exclude-pattern>
+	</rule>
+</ruleset>
