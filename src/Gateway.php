@@ -43,11 +43,13 @@ final class Gateway extends WC_Payment_Gateway {
 		$this->title       = $this->get_option( 'title' );
 		$this->description = $this->get_option( 'description' );
 
-		add_action( 'woocommerce_update_options_payment_gateways_' . $this->id, array( $this, 'process_admin_options' ) );
+		add_action( 'woocommerce_update_options_payment_gateways_' . $this->id, array( $this, 'save_settings' ) );
 	}
 
 	/**
 	 * Settings fields.
+	 *
+	 * @return void
 	 */
 	public function init_form_fields() {
 		$this->form_fields = array(
@@ -155,7 +157,7 @@ final class Gateway extends WC_Payment_Gateway {
 			$order->payment_complete();
 		}
 
-		if ( isset( WC()->cart ) ) {
+		if ( WC()->cart instanceof \WC_Cart ) {
 			WC()->cart->empty_cart();
 		}
 
@@ -166,7 +168,14 @@ final class Gateway extends WC_Payment_Gateway {
 	}
 
 	/**
-	 * Saves the settings and keeps the validation errors for admin_options().
+	 * Action callback for the settings screen (actions must not return a value).
+	 */
+	public function save_settings(): void {
+		$this->process_admin_options();
+	}
+
+	/**
+	 * Saves the settings and reports validation errors on the settings screen.
 	 */
 	public function process_admin_options() {
 		$saved = parent::process_admin_options();

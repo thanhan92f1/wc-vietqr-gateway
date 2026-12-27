@@ -50,9 +50,10 @@ final class BlocksSupport extends AbstractPaymentMethodType {
 	 * @return list<string>
 	 */
 	public function get_payment_method_script_handles(): array {
+		$src = plugins_url( 'assets/js/blocks.js', PLUGIN_FILE );
 		wp_register_script(
 			self::SCRIPT_HANDLE,
-			plugins_url( 'assets/js/blocks.js', PLUGIN_FILE ),
+			'' !== $src ? $src : false,
 			array( 'wc-blocks-registry', 'wc-settings', 'wp-element', 'wp-html-entities' ),
 			VERSION,
 			true
